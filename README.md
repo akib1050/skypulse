@@ -2,6 +2,12 @@
 
 A live weather web app built with Angular. Weather data comes from [Open-Meteo](https://open-meteo.com/), which is free and needs no API key, so there is no backend.
 
+![SkyPulse showing the weather for Dhaka](docs/desktop.png)
+
+| City search | Phone layout (°F) |
+| --- | --- |
+| ![Search suggestions for "Lond"](docs/search.png) | <img src="docs/mobile.png" alt="SkyPulse on a phone showing London in Fahrenheit" width="280"> |
+
 ## Features
 
 - Search for any city, with suggestions as you type
