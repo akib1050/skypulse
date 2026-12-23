@@ -1,0 +1,112 @@
+<div class="page">
+  <header class="top">
+    <h1 class="brand">SkyPulse</h1>
+
+    <form class="search" role="search" (submit)="submitSearch($event)">
+      <input
+        type="search"
+        placeholder="Search for a city"
+        aria-label="Search for a city"
+        autocomplete="off"
+        [value]="query()"
+        (input)="onQueryInput($any($event.target).value)"
+      />
+      @if (suggestions().length > 0) {
+        <ul class="suggestions">
+          @for (s of suggestions(); track s.latitude + ',' + s.longitude) {
+            <li>
+              <button type="button" (click)="selectPlace(s)">
+                <strong>{{ s.name }}</strong>
+                <span>{{ s.region }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </form>
+
+    <div class="actions">
+      <button type="button" class="pill" [disabled]="locating()" (click)="useMyLocation()">
+        {{ locating() ? 'Locating…' : 'Use my location' }}
+      </button>
+      <div class="units" role="group" aria-label="Temperature unit">
+        <button type="button" [class.active]="unit() === 'C'" [attr.aria-pressed]="unit() === 'C'" (click)="setUnit('C')">°C</button>
+        <button type="button" [class.active]="unit() === 'F'" [attr.aria-pressed]="unit() === 'F'" (click)="setUnit('F')">°F</button>
+      </div>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (weather(); as w) {
+    <main>
+      <section class="card current">
+        <div class="place">
+          <h2>{{ place().name }}</h2>
+          <p>{{ place().region }}</p>
+          <p>{{ longDate(w.time) }} · {{ clock(w.time) }} local time</p>
+        </div>
+
+        <div class="now">
+          <span class="now-icon" aria-hidden="true">{{ icon(w.code, w.isDay) }}</span>
+          <span class="now-temp">{{ temp(w.temperature) }}°</span>
+          <div class="now-text">
+            <strong>{{ label(w.code) }}</strong>
+            <span>Feels like {{ temp(w.feelsLike) }}°</span>
+            <span>High {{ temp(w.daily[0].max) }}° · Low {{ temp(w.daily[0].min) }}°</span>
+          </div>
+        </div>
+
+        <dl class="stats">
+          <div><dt>Humidity</dt><dd>{{ w.humidity }}%</dd></div>
+          <div><dt>Wind</dt><dd>{{ wind(w.windSpeed) }} {{ compass(w.windDirection) }}</dd></div>
+          <div><dt>Precipitation</dt><dd>{{ w.precipitation }} mm</dd></div>
+          <div><dt>UV index (max)</dt><dd>{{ w.uvIndex.toFixed(0) }}</dd></div>
+          <div><dt>Sunrise</dt><dd>{{ clock(w.sunrise) }}</dd></div>
+          <div><dt>Sunset</dt><dd>{{ clock(w.sunset) }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h3>Next 24 hours</h3>
+        <ul class="hours">
+          @for (h of w.hourly; track h.time; let first = $first) {
+            <li>
+              <span class="muted">{{ first ? 'Now' : hour(h.time) }}</span>
+              <span class="icon" aria-hidden="true">{{ icon(h.code, h.isDay) }}</span>
+              <strong>{{ temp(h.temperature) }}°</strong>
+              <span class="rain">{{ h.rainChance }}%</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h3>7-day forecast</h3>
+        <ul class="days">
+          @for (d of w.daily; track d.date; let first = $first) {
+            <li>
+              <span class="day">{{ first ? 'Today' : weekday(d.date) }}</span>
+              <span class="icon" aria-hidden="true">{{ icon(d.code) }}</span>
+              <span class="desc">{{ label(d.code) }}</span>
+              <span class="rain">{{ d.rainChance }}%</span>
+              <span class="range"><strong>{{ temp(d.max) }}°</strong> <span class="muted">{{ temp(d.min) }}°</span></span>
+            </li>
+          }
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <span>
+        @if (loading()) { Updating… } @else { Updated {{ updatedAt() }} · refreshes every 10 minutes }
+      </span>
+      <button type="button" class="pill" [disabled]="loading()" (click)="refresh()">Refresh</button>
+      <span>Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
+    </footer>
+  } @else if (loading()) {
+    <p class="status">Loading weather…</p>
+  }
+</div>
